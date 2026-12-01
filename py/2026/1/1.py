@@ -4,11 +4,12 @@ D = open(f).read().strip()
 R = [int(line) for line in D.splitlines()]
 
 from collections import Counter
+import math
 
 c = Counter(R).most_common()
 
-ans1 = (c[0][0] * c[1][0] * c[2][0])
-print(ans1)
+most3 = [x for x, _ in c[:3]]
+least3 = [x for x, _ in c[-3:]]
 
-ans2 = (c[-1][0] * c[-2][0] * c[-3][0])
-print(ans2)
+print(math.prod(most3))
+print(math.prod(least3))
