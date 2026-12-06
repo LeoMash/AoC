@@ -39,28 +39,33 @@ print(list(G.keys())[0])
 
 G = GG
 
-def dist(s, e):
+
+def dist_all(s):
     q = deque()
     q.append((0, s))
     dist = {}
     while q:
-        d,u = q.popleft()
-        if u == e:
-            return d
+        d, u = q.popleft()
         if u in dist:
             continue
         dist[u] = d
         for v in G[u]:
-            q.append((d+1, v))
+            q.append((d + 1, v))
 
-    assert False
+    return dist
 
-l1 = dist(1, 2026)
-l2 = dist(2, 2026)
-l3 = dist(3, 2026)
-p1 = (47,30)
-p2 = (29,59)
-p3 = (56,35)
+
+DIST = {
+    u: dist_all(u) for u in G
+}
+
+l1 = DIST[1][2026]
+l2 = DIST[2][2026]
+l3 = DIST[3][2026]
+p1 = (47, 30)
+p2 = (29, 59)
+p3 = (56, 35)
+
 
 def manhattan_triangulation(beacons):
     u_min, u_max = -float('inf'), float('inf')
@@ -88,18 +93,32 @@ def manhattan_triangulation(beacons):
             if all(eq):
                 x = (u + v) / 2
                 y = (u - v) / 2
-                valid_points.add((x, y))
+                valid_points.add((int(x), int(y)))
 
     return list(valid_points)
 
-beacons = ((*p1, l1), (*p2, l2),(*p3, l3))
+
+beacons = [(*p1, l1), (*p2, l2), (*p3, l3)]
 qqq = manhattan_triangulation(beacons)
 print(qqq)
 
-# for v in G[2026]:
-#     l1 = dist(1, v)
-#     l2 = dist(2, v)
-#     l3 = dist(3, v)
-#     beacons = ((*p1, l1), (*p2, l2), (*p3, l3))
-#     qqqv = manhattan_triangulation(beacons)
-#     print(qqqv)
+candidates = sorted(G.keys())[3:]
+print(candidates)
+
+for v in candidates:
+    l1 = DIST[1][v]
+    l2 = DIST[2][v]
+    l3 = DIST[3][v]
+    beacons_temp = ((*p1, l1), (*p2, l2), (*p3, l3))
+    qqq = manhattan_triangulation(beacons_temp)
+    if len(qqq) == 1:
+        print(v, qqq)
+        p4 = qqq[0]
+        l4 = DIST[v][2026]
+        beacons.append((*p4, l4))
+
+print(beacons)
+qqq = manhattan_triangulation(beacons)
+print(qqq)
+assert len(qqq) == 1
+print(f"{qqq[0][0]},{qqq[0][1]}")
